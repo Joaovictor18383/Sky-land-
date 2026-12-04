@@ -377,19 +377,10 @@ namespace SkyLand
         {
             if (!RuntimeChecks.HasWindowsDesktopRuntime("6"))
             {
-                var okDep = await shell.ConfirmAsync(
-                    "Fishstrap precisa do .NET 6",
-                    "O Fishstrap requer o .NET Desktop Runtime 6, que não está instalado neste Windows.\n" +
-                    "Deseja baixar e instalar o runtime oficial da Microsoft agora?",
-                    "Instalar .NET 6", "Mais tarde", false);
-                if (okDep)
+                var done = await InstallerOps.InstallDotNetRuntimeAsync(vm, shell, ct, "6");
+                if (!done)
                 {
-                    var done = await InstallerOps.InstallDotNetRuntimeAsync(vm, shell, ct, "6");
-                    if (!done && !vm.IsSuccess)
-                    {
-                        vm.SetResult(false, "O Fishstrap precisa do .NET Desktop Runtime 6 para funcionar.");
-                        return;
-                    }
+                    return;
                 }
             }
 

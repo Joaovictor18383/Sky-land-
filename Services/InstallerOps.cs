@@ -119,7 +119,7 @@ namespace SkyLand
             try { File.Delete(installer); } catch { }
 
             var succeeded = RuntimeChecks.HasWindowsDesktopRuntime(major);
-            vm.SetResult(succeeded || code == 0,
+            vm.SetResult(succeeded || code == 0 || code == 3010,
                 succeeded
                     ? ".NET Desktop Runtime " + major + " instalado."
                     : code == 3010

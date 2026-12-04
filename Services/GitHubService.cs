@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace SkyLand
@@ -26,10 +27,15 @@ namespace SkyLand
         public List<GhAsset> Assets { get; set; } = new();
     }
 
-    internal sealed record GhApiAsset(string Name, long Size, string Digest, string BrowserDownloadUrl);
+    internal sealed record GhApiAsset(string Name, long Size, string Digest,
+        [property: JsonPropertyName("browser_download_url")] string BrowserDownloadUrl);
     internal sealed record GhApiRelease(
-        string TagName, string Name, bool Prerelease, string HtmlUrl,
-        string Body, DateTime? PublishedAt, List<GhApiAsset> Assets);
+        [property: JsonPropertyName("tag_name")] string TagName,
+        string Name, bool Prerelease,
+        [property: JsonPropertyName("html_url")] string HtmlUrl,
+        string Body,
+        [property: JsonPropertyName("published_at")] DateTime? PublishedAt,
+        List<GhApiAsset> Assets);
 
     /// <summary>Leitura da API do GitHub (releases) com User-Agent próprio — sem dependências externas.</summary>
     internal static class GitHubService
@@ -112,8 +118,10 @@ namespace SkyLand
         /// </summary>
         public static (GhRelease, GhAsset)? FindAppUpdateAsset(List<GhRelease> releases)
         {
-            var rx = new Regex(@"sky\s*land.*\.(exe|zip)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            foreach (var r in releases)
+            var rx = new Regex(@"^sky[\s._-]*land(?:[\s._-]*setup)?\.(exe|zip)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            foreach (var r in releases
+                .Where(r => !r.Prerelease && UpdateService.ParseVersionFromText(r.Tag) != null)
+                .OrderByDescending(r => Version.Parse(UpdateService.ParseVersionFromText(r.Tag))))
             {
                 var asset = r.Assets.FirstOrDefault(a => rx.IsMatch(a.Name ?? ""));
                 if (asset != null)
@@ -177,7 +185,7 @@ namespace SkyLand
                         info.LatestVersion = ParseVersionFromText(latestRelease.Tag) ?? ParseVersionFromText(latestRelease.Name) ?? "1.0";
                         info.Release = latestRelease;
                         info.Notes = UiHelper.TrimText(latestRelease.Body, 400);
-                        info.HasUpdate = CompareVersion(info.LatestVersion, info.CurrentVersion) > 0;
+                        info.HasUpdate = false; // Sem pacote do aplicativo, não há atualização para instalar.
                     }
                     else
                     {

@@ -209,7 +209,7 @@ namespace SkyLand.Pages
                 "✓ Baixar Fishstrap.exe (versão mais recente)\n" +
                 "✓ Verificar e instalar .NET 6 Desktop Runtime se necessário\n" +
                 "✓ Salvar na pasta de Downloads configurada\n" +
-                "✓ Executar o Fishstrap automaticamente após o download\n\n" +
+                "✓ Perguntar se deseja executar o Fishstrap após o download\n\n" +
                 "Deseja continuar?",
                 "Baixar", "Cancelar", false);
 
