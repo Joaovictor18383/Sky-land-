@@ -106,3 +106,8 @@ O aplicativo pode consultar o repositório oficial para verificar se existe uma 
 <sub>Projeto para Windows · Tema roxo #8B17C0</sub>
 
 </div>
+
+
+## Pacote leve para distribuição
+
+Execute `.\Build-Release.ps1` no Windows com o SDK do .NET 8 instalado. O pacote final fica em `release-v<VERSAO>\SKY LAND.exe`. Distribua esse arquivo: ele usa o .NET Framework já presente no Windows para verificar o .NET 8 e perguntar antes de baixar o instalador oficial, caso necessário. As demais dependências também exigem confirmação. A pasta `payload` contém o aplicativo interno e não deve ser distribuída separadamente.

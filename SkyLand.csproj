@@ -9,9 +9,9 @@
     <RootNamespace>SkyLand</RootNamespace>
     <AssemblyName>SKY LAND</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.6</Version>
-    <FileVersion>1.0.6</FileVersion>
-    <InformationalVersion>1.0.6</InformationalVersion>
+    <Version>1.0.7</Version>
+    <FileVersion>1.0.7</FileVersion>
+    <InformationalVersion>1.0.7</InformationalVersion>
     <AssemblyTitle>SKY LAND</AssemblyTitle>
     <Product>SKY LAND</Product>
     <Description>Sistema de Controle e Operações</Description>
@@ -21,9 +21,9 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>true</SelfContained>
+    <SelfContained>false</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <DefaultItemExcludes>$(DefaultItemExcludes);.github-sync\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.github-sync\**;release-v*\**</DefaultItemExcludes>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
@@ -31,6 +31,7 @@
   <ItemGroup>
     <!-- Integração local antiga, sem uso no aplicativo e sem configuração correspondente. -->
     <Compile Remove="Services\AgentRouterService.cs" />
+    <Compile Remove="Bootstrapper\**\*.cs" />
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\emblem.png" />

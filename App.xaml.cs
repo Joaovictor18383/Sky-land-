@@ -6,9 +6,9 @@ namespace SkyLand
 {
     public partial class App : Application
     {
-        internal static string VersionText => "1.0.6";
+        internal static string VersionText => "1.0.7";
 
-        internal static string VersionDisplay => "1.0.6";
+        internal static string VersionDisplay => "1.0.7";
 
         /// <summary>Canal de automação de QA (ativo somente com o argumento --uicmd).</summary>
         internal static bool UiCmdMode { get; private set; }
@@ -35,6 +35,26 @@ namespace SkyLand
         private async Task EnsureDependenciesAndStartAsync(StartupEventArgs e)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var missing = new List<string>();
+            if (!NetInstaller.IsNet8Installed()) missing.Add(".NET 8 Desktop Runtime");
+            if (!NetInstaller.IsNet6Installed()) missing.Add(".NET 6 Desktop Runtime (Fishstrap)");
+            if (!NetInstaller.IsWebView2Installed()) missing.Add("Microsoft Edge WebView2");
+            if (!NetInstaller.IsVcInstalled("x64")) missing.Add("Visual C++ x64");
+            if (!NetInstaller.IsVcInstalled("x86")) missing.Add("Visual C++ x86");
+            if (missing.Count == 0)
+            {
+                StartMainWindow(e);
+                MainWindow = MainWindowRef;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+                return;
+            }
+            if (MessageBox.Show("Faltam estas dependências:\n\n• " + string.Join("\n• ", missing) +
+                "\n\nDeseja baixar e instalar agora?", "SKY LAND - Dependências",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                Shutdown(0);
+                return;
+            }
             var splash = new Window
             {
                 Title = "SKY LAND - Preparando dependências",
