@@ -101,11 +101,27 @@ namespace SkyLand
             if (string.IsNullOrEmpty(name)) return null;
             switch (name)
             {
-                case "Potassium": return "pack://application:,,,/Assets/potassium.png";
-                case "Madium": return "pack://application:,,,/Assets/madium.png";
-                case "Real": return "pack://application:,,,/Assets/real.png";
+                case "Potassium": return Application.Current.TryFindResource("Art.Potassium");
+                case "Madium": return Application.Current.TryFindResource("Art.Madium");
+                case "Real": return Application.Current.TryFindResource("Art.Real");
                 default: return null;
             }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
+    public sealed class ExecutorArtSourceConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var path = value as string;
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            foreach (var name in new[] { "Potassium", "Madium", "Real" })
+                if (path.EndsWith("/" + name + ".png", StringComparison.OrdinalIgnoreCase))
+                    return Application.Current.TryFindResource("Art." + name);
+            return new System.Windows.Media.Imaging.BitmapImage(new Uri(path, UriKind.RelativeOrAbsolute));
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

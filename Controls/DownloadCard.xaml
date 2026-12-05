@@ -12,12 +12,14 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Arte incorporada (Potassium / Madium / Real) — em destaque -->
-                <Border x:Name="ArtWrap" Width="76" Height="76"
+                <Border x:Name="ArtWrap" Width="76" Height="76" CornerRadius="22" Padding="11"
+                        Background="{DynamicResource Brush.Accent.Soft}"
+                        BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1"
                         VerticalAlignment="Center"
                         MouseEnter="ArtWrap_MouseEnter" MouseLeave="ArtWrap_MouseLeave"
                         Visibility="{Binding ArtUrl, Converter={StaticResource ArtVis}}">
                     
-                    <Image Source="{Binding ArtUrl}" Stretch="Uniform"
+                    <Image Source="{Binding ArtUrl, Converter={StaticResource ArtSource}}" Stretch="Uniform"
                            RenderTransformOrigin="0.5,0.5">
                         <Image.RenderTransform>
                             <ScaleTransform x:Name="ArtScale" />

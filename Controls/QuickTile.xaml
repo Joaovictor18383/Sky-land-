@@ -12,11 +12,13 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Arte incorporada do executor (imagem arredondada própria) -->
-                <Border Width="62" Height="62"
+                <Border Width="72" Height="72" CornerRadius="20" Padding="10"
+                        Background="{DynamicResource Brush.Accent.Soft}"
+                        BorderBrush="{DynamicResource Brush.Stroke}" BorderThickness="1"
                         VerticalAlignment="Center" HorizontalAlignment="Center"
                         Visibility="{Binding ImagePath, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ArtVis}}">
                     
-                    <Image Source="{Binding ImagePath, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    <Image Source="{Binding ImagePath, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ArtSource}}"
                            Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
                            RenderOptions.BitmapScalingMode="HighQuality">
                         <Image.RenderTransform>
