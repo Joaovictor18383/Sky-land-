@@ -18,59 +18,9 @@ namespace SkyLand
         private const string Vc64Url = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
         private const string Vc86Url = "https://aka.ms/vs/17/release/vc_redist.x86.exe";
 
-        public static bool IsNet6Installed()
-        {
-            try
-            {
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = "dotnet",
-                    Arguments = "--list-runtimes",
-                    RedirectStandardOutput = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
+        public static bool IsNet6Installed() => RuntimeChecks.HasWindowsDesktopRuntime("6");
 
-                using var process = Process.Start(startInfo);
-                if (process == null) return false;
-
-                var output = process.StandardOutput.ReadToEnd();
-                process.WaitForExit();
-
-                return output.Contains("Microsoft.WindowsDesktop.App") && output.Contains("6.0");
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        public static bool IsNet8Installed()
-        {
-            try
-            {
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = "dotnet",
-                    Arguments = "--list-runtimes",
-                    RedirectStandardOutput = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-
-                using var process = Process.Start(startInfo);
-                if (process == null) return false;
-
-                var output = process.StandardOutput.ReadToEnd();
-                process.WaitForExit();
-
-                return output.Contains("Microsoft.WindowsDesktop.App") && output.Contains("8.0");
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        public static bool IsNet8Installed() => RuntimeChecks.HasWindowsDesktopRuntime("8");
 
         public static bool IsWebView2Installed()
         {
@@ -168,8 +118,11 @@ namespace SkyLand
                 if (process != null)
                 {
                     await process.WaitForExitAsync(ct);
+                    if (process.ExitCode != 0 && process.ExitCode != 3010 && process.ExitCode != 1641)
+                        throw new IOException("O instalador retornou o código " + process.ExitCode + ". Tente abrir o app novamente.");
                 }
 
+                if (process == null) throw new IOException("Não foi possível iniciar o instalador do WebView2.");
                 progressCallback("WebView2 instalado com sucesso!");
             }
             finally
@@ -205,8 +158,11 @@ namespace SkyLand
                 if (process != null)
                 {
                     await process.WaitForExitAsync(ct);
+                    if (process.ExitCode != 0 && process.ExitCode != 3010 && process.ExitCode != 1641)
+                        throw new IOException("O instalador retornou o código " + process.ExitCode + ". Tente abrir o app novamente.");
                 }
 
+                if (process == null) throw new IOException("Não foi possível iniciar o instalador do Visual C++.");
                 progressCallback($"Visual C++ {architecture} instalado com sucesso!");
             }
             finally
@@ -241,8 +197,11 @@ namespace SkyLand
                 if (process != null)
                 {
                     await process.WaitForExitAsync(ct);
+                    if (process.ExitCode != 0 && process.ExitCode != 3010 && process.ExitCode != 1641)
+                        throw new IOException("O instalador retornou o código " + process.ExitCode + ". Tente abrir o app novamente.");
                 }
 
+                if (process == null) throw new IOException("Não foi possível iniciar o instalador do .NET.");
                 progressCallback($"{name} instalado com sucesso!");
             }
             finally

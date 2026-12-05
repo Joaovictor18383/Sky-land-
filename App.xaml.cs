@@ -6,9 +6,9 @@ namespace SkyLand
 {
     public partial class App : Application
     {
-        internal static string VersionText => "1.0.3";
+        internal static string VersionText => "1.0.4";
 
-        internal static string VersionDisplay => "1.0.3";
+        internal static string VersionDisplay => "1.0.4";
 
         /// <summary>Canal de automação de QA (ativo somente com o argumento --uicmd).</summary>
         internal static bool UiCmdMode { get; private set; }
@@ -29,143 +29,59 @@ namespace SkyLand
             UiCmdMode = e.Args != null &&
                 Array.Exists(e.Args, a => a.Equals("--uicmd", StringComparison.OrdinalIgnoreCase));
 
-            // Verificar dependências
-            var missingDeps = new List<string>();
-
-            if (!NetInstaller.IsNet8Installed())
-                missingDeps.Add(".NET 8.0 Desktop Runtime");
-
-            if (!NetInstaller.IsWebView2Installed())
-                missingDeps.Add("Microsoft Edge WebView2");
-
-            if (!NetInstaller.IsVcInstalled("x64"))
-                missingDeps.Add("Visual C++ x64");
-
-            if (!NetInstaller.IsVcInstalled("x86"))
-                missingDeps.Add("Visual C++ x86");
-
-            if (missingDeps.Count > 0)
-            {
-                var depsText = string.Join("\n- ", missingDeps);
-                var result = MessageBox.Show(
-                    "O SKY LAND requer as seguintes dependências:\n\n- " + depsText + "\n\n" +
-                    "Deseja baixar e instalar agora?\n\n" +
-                    "A instalação será automática.",
-                    "SKY LAND - Dependências Necessárias",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Information);
-
-                if (result == MessageBoxResult.Yes)
-                {
-                    var splash = new Window
-                    {
-                        Title = "SKY LAND - Instalando Dependências",
-                        Width = 500,
-                        Height = 200,
-                        WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                        ResizeMode = ResizeMode.NoResize,
-                        Background = System.Windows.Media.Brushes.Black
-                    };
-
-                    var text = new System.Windows.Controls.TextBlock
-                    {
-                        Text = "Preparando instalação das dependências...",
-                        Foreground = System.Windows.Media.Brushes.White,
-                        FontSize = 14,
-                        HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                        VerticalAlignment = System.Windows.VerticalAlignment.Center,
-                        TextWrapping = System.Windows.TextWrapping.Wrap
-                    };
-
-                    splash.Content = text;
-                    splash.Show();
-
-                    _ = Task.Run(async () =>
-                    {
-                        try
-                        {
-                            // Instalar .NET 8
-                            if (!NetInstaller.IsNet8Installed())
-                            {
-                                await NetInstaller.InstallNet8Async(msg =>
-                                {
-                                    splash.Dispatcher.Invoke(() => text.Text = msg);
-                                }, CancellationToken.None);
-                            }
-
-                            // Instalar WebView2
-                            if (!NetInstaller.IsWebView2Installed())
-                            {
-                                await NetInstaller.InstallWebView2Async(msg =>
-                                {
-                                    splash.Dispatcher.Invoke(() => text.Text = msg);
-                                }, CancellationToken.None);
-                            }
-
-                            // Instalar VC++ x64
-                            if (!NetInstaller.IsVcInstalled("x64"))
-                            {
-                                await NetInstaller.InstallVcAsync("x64", msg =>
-                                {
-                                    splash.Dispatcher.Invoke(() => text.Text = msg);
-                                }, CancellationToken.None);
-                            }
-
-                            // Instalar VC++ x86
-                            if (!NetInstaller.IsVcInstalled("x86"))
-                            {
-                                await NetInstaller.InstallVcAsync("x86", msg =>
-                                {
-                                    splash.Dispatcher.Invoke(() => text.Text = msg);
-                                }, CancellationToken.None);
-                            }
-
-                            await splash.Dispatcher.InvokeAsync(() =>
-                            {
-                                splash.Close();
-                                StartMainWindow(e);
-                            });
-                        }
-                        catch (Exception ex)
-                        {
-                            splash.Dispatcher.Invoke(() =>
-                            {
-                                splash.Close();
-                                MessageBox.Show(
-                                    "Falha ao instalar dependências: " + ex.Message + "\n\n" +
-                                    "Por favor, instale manualmente:\n" +
-                                    "- .NET 8.0: https://dotnet.microsoft.com/download/dotnet/8.0\n" +
-                                    "- WebView2: https://go.microsoft.com/fwlink/?linkid=2124701\n" +
-                                    "- Visual C++: https://aka.ms/vs/17/release/vc_redist.x64.exe",
-                                    "Erro de Instalação",
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Error);
-                                Current.Shutdown(1);
-                            });
-                        }
-                    });
-
-                    return;
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "O SKY LAND não pode funcionar sem as dependências.\n\n" +
-                        "Baixe em:\n" +
-                        "- .NET 8.0: https://dotnet.microsoft.com/download/dotnet/8.0\n" +
-                        "- WebView2: https://go.microsoft.com/fwlink/?linkid=2124701\n" +
-                        "- Visual C++: https://aka.ms/vs/17/release/vc_redist.x64.exe",
-                        "SKY LAND",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    Current.Shutdown(1);
-                    return;
-                }
-            }
-
-            StartMainWindow(e);
+            _ = EnsureDependenciesAndStartAsync(e);
         }
 
+        private async Task EnsureDependenciesAndStartAsync(StartupEventArgs e)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var splash = new Window
+            {
+                Title = "SKY LAND - Preparando dependências",
+                Width = 500, Height = 220,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ResizeMode = ResizeMode.NoResize,
+                Background = System.Windows.Media.Brushes.Black
+            };
+            var text = new System.Windows.Controls.TextBlock
+            {
+                Text = "Verificando dependências…",
+                Foreground = System.Windows.Media.Brushes.White,
+                FontSize = 14, Margin = new Thickness(24),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap
+            };
+            splash.Content = text;
+            using var cancellation = new CancellationTokenSource();
+            splash.Closed += (_, _) => cancellation.Cancel();
+            splash.Show();
+            try
+            {
+                await Task.Run(async () =>
+                {
+                    Action<string> progress = msg => splash.Dispatcher.Invoke(() => text.Text = msg);
+                    var ct = cancellation.Token;
+                    if (!NetInstaller.IsNet8Installed()) await NetInstaller.InstallNet8Async(progress, ct);
+                    if (!NetInstaller.IsNet6Installed()) await NetInstaller.InstallNet6Async(progress, ct);
+                    if (!NetInstaller.IsWebView2Installed()) await NetInstaller.InstallWebView2Async(progress, ct);
+                    if (!NetInstaller.IsVcInstalled("x64")) await NetInstaller.InstallVcAsync("x64", progress, ct);
+                    if (!NetInstaller.IsVcInstalled("x86")) await NetInstaller.InstallVcAsync("x86", progress, ct);
+                }, cancellation.Token);
+                cancellation.Token.ThrowIfCancellationRequested();
+                StartMainWindow(e);
+                MainWindow = MainWindowRef;
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+                splash.Close();
+            }
+            catch (OperationCanceledException) { Shutdown(0); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Não foi possível preparar as dependências:\n\n" + ex.Message +
+                    "\n\nVerifique sua conexão e abra o aplicativo novamente.",
+                    "SKY LAND", MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown(1);
+            }
+        }
         private void StartMainWindow(StartupEventArgs e)
         {
             var win = new MainWindow();

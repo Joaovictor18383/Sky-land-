@@ -42,6 +42,13 @@ namespace SkyLand
         {
             try
             {
+                var runtimeRoot = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    "dotnet", "shared", "Microsoft.WindowsDesktop.App");
+                if (Directory.Exists(runtimeRoot) && Directory.EnumerateDirectories(runtimeRoot)
+                    .Any(dir => Path.GetFileName(dir).StartsWith(major + ".", StringComparison.OrdinalIgnoreCase)))
+                    return true;
+
                 var psi = new ProcessStartInfo("dotnet", "--list-runtimes")
                 {
                     CreateNoWindow = true,
