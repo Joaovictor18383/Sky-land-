@@ -16,42 +16,6 @@
     <local:TextVisibilityConverter x:Key="ArtVis" />
     <local:TextVisibilityConverter x:Key="ArtInv" ShowWhenEmpty="True" />
     <local:ExecutorNameToArtConverter x:Key="NameArt" />
-    <local:ExecutorArtSourceConverter x:Key="ArtSource" />
-
-    <!-- Símbolos vetoriais com a mesma área de desenho, sem fundos de bitmap. -->
-    <DrawingImage x:Key="Art.Potassium">
-        <DrawingImage.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H100 V100 H0 Z" />
-                <GeometryDrawing Geometry="M50,8 L88,29 L88,71 L50,92 L12,71 L12,29 Z">
-                    <GeometryDrawing.Pen><Pen Brush="#F6F1FF" Thickness="4" LineJoin="Round" /></GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <GeometryDrawing Geometry="M35,37 L22,45 L22,55 L35,63 M65,37 L78,45 L78,55 L65,63 M56,29 L44,71">
-                    <GeometryDrawing.Pen><Pen Brush="#F6F1FF" Thickness="7" StartLineCap="Square" EndLineCap="Square" LineJoin="Miter" /></GeometryDrawing.Pen>
-                </GeometryDrawing>
-            </DrawingGroup>
-        </DrawingImage.Drawing>
-    </DrawingImage>
-    <DrawingImage x:Key="Art.Madium">
-        <DrawingImage.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H100 V100 H0 Z" />
-                <GeometryDrawing Geometry="M23,74 L38,27 M47,74 L63,27 L78,74">
-                    <GeometryDrawing.Pen><Pen Brush="#F6F1FF" Thickness="19" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
-                </GeometryDrawing>
-            </DrawingGroup>
-        </DrawingImage.Drawing>
-    </DrawingImage>
-    <DrawingImage x:Key="Art.Real">
-        <DrawingImage.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H100 V100 H0 Z" />
-                <GeometryDrawing Geometry="M12,43 C23,71 35,50 46,33 C54,20 63,14 74,17 M16,61 C33,83 48,55 59,35 C66,22 74,16 87,19 M32,81 C54,93 67,65 78,44 C83,34 88,31 92,31">
-                    <GeometryDrawing.Pen><Pen Brush="#F6F1FF" Thickness="9" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
-                </GeometryDrawing>
-            </DrawingGroup>
-        </DrawingImage.Drawing>
-    </DrawingImage>
 
     <!-- ================= TEXTOS ================= -->
 

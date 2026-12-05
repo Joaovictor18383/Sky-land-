@@ -6,9 +6,9 @@ namespace SkyLand
 {
     public partial class App : Application
     {
-        internal static string VersionText => "1.0.5";
+        internal static string VersionText => "1.0.6";
 
-        internal static string VersionDisplay => "1.0.5";
+        internal static string VersionDisplay => "1.0.6";
 
         /// <summary>Canal de automação de QA (ativo somente com o argumento --uicmd).</summary>
         internal static bool UiCmdMode { get; private set; }
@@ -89,28 +89,6 @@ namespace SkyLand
             win.Show();
             win.StartUiHarness();
 
-            // Auto-update automático ao iniciar (se ativado)
-            if (SettingsStore.Current.AutoUpdateCheck)
-            {
-                _ = Task.Run(async () =>
-                {
-                    await Task.Delay(3000); // Espera 3 segundos para não travar a inicialização
-                    try
-                    {
-                        var info = await UpdateService.CheckAsync(CancellationToken.None);
-                        if (info.CheckedOk && info.HasUpdate)
-                        {
-                            await win.Dispatcher.InvokeAsync(() =>
-                            {
-                                win.Toast("Atualização disponível",
-                                    "Nova versão v" + info.LatestVersion + " disponível no GitHub.\nVá em Configurações para atualizar.",
-                                    ToastKind.Info);
-                            });
-                        }
-                    }
-                    catch { }
-                });
-            }
         }
 
         internal static MainWindow MainWindowRef { get; set; }

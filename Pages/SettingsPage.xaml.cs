@@ -23,6 +23,10 @@ namespace SkyLand.Pages
             SyncThemeMarks();
             SyncFolderBox();
             SwAutoUpdate.IsChecked = SettingsStore.Current.AutoUpdateCheck;
+            Loaded += async (_, _) =>
+            {
+                if (_lastCheck == null) await CheckUpdatesAsync();
+            };
         }
 
         // ==================== TEMA ====================
@@ -79,7 +83,11 @@ namespace SkyLand.Pages
         // ==================== ATUALIZAÇÕES ====================
 
         private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
+            => await CheckUpdatesAsync();
+
+        private async Task CheckUpdatesAsync()
         {
+            if (!BtnCheckUpdates.IsEnabled) return;
             try
             {
                 BtnCheckUpdates.IsEnabled = false;

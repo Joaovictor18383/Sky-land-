@@ -8,10 +8,13 @@
             <StackPanel MaxWidth="1200" HorizontalAlignment="Center" Margin="32,24,32,32">
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,28">
-                    <Image Width="76" Height="76"
-                           Source="{DynamicResource Art.Real}"
+                    <Image Width="100" Height="100"
+                           Source="pack://application:,,,/Assets/real.png"
                            Stretch="Uniform" VerticalAlignment="Center"
                            RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.Clip>
+                            <RectangleGeometry Rect="0,0,100,100" RadiusX="14" RadiusY="14" />
+                        </Image.Clip>
                         <Image.Effect>
                             <DropShadowEffect Color="#7C3AED" BlurRadius="28" ShadowDepth="6"
                                               Direction="-90" Opacity="0.5" />
