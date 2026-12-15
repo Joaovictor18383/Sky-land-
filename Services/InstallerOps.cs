@@ -18,7 +18,7 @@ namespace SkyLand
         public const string Vc86Url = "https://aka.ms/vc14/vc_redist.x86.exe";
 
         // ---------- WebView2 ----------
-        public static async Task<bool> InstallWebView2Async(OpVM vm, IShell shell, CancellationToken ct)
+        public static async Task<bool> InstallWebView2Async(OpVM vm, IShell shell, CancellationToken ct, bool askConfirmation = true)
         {
             if (RuntimeChecks.WebView2Installed())
             {
@@ -26,7 +26,7 @@ namespace SkyLand
                 return true;
             }
 
-            var ok = await shell.ConfirmAsync(
+            var ok = !askConfirmation || await shell.ConfirmAsync(
                 "Instalar Microsoft Edge WebView2",
                 "O WebView2 não foi localizado neste computador.\n\n" +
                 "Será baixado o instalador oficial da Microsoft e executado em modo " +
@@ -74,7 +74,7 @@ namespace SkyLand
         }
 
         // ---------- .NET Desktop Runtime ----------
-        public static async Task<bool> InstallDotNetRuntimeAsync(OpVM vm, IShell shell, CancellationToken ct, string major)
+        public static async Task<bool> InstallDotNetRuntimeAsync(OpVM vm, IShell shell, CancellationToken ct, string major, bool askConfirmation = true)
         {
             if (RuntimeChecks.HasWindowsDesktopRuntime(major))
             {
@@ -82,7 +82,7 @@ namespace SkyLand
                 return true;
             }
 
-            var ok = await shell.ConfirmAsync(
+            var ok = !askConfirmation || await shell.ConfirmAsync(
                 "Instalar .NET Desktop Runtime " + major,
                 "O .NET Desktop Runtime " + major + " não foi localizado.\n\n" +
                 "Será baixado o instalador oficial da Microsoft e executado em modo " +
@@ -129,7 +129,7 @@ namespace SkyLand
         }
 
         // ---------- Visual C++ ----------
-        public static async Task<bool> InstallVcAsync(OpVM vm, IShell shell, CancellationToken ct, string arch)
+        public static async Task<bool> InstallVcAsync(OpVM vm, IShell shell, CancellationToken ct, string arch, bool askConfirmation = true)
         {
             if (RuntimeChecks.HasVcRuntime(arch))
             {
@@ -137,7 +137,7 @@ namespace SkyLand
                 return true;
             }
 
-            var ok = await shell.ConfirmAsync(
+            var ok = !askConfirmation || await shell.ConfirmAsync(
                 "Instalar Visual C++ " + arch,
                 "O Microsoft Visual C++ Redistributable (" + arch + ") não foi localizado.\n\n" +
                 "Será baixado o instalador oficial ('vc_redist." + arch + ".exe') e executado com " +
@@ -206,10 +206,10 @@ namespace SkyLand
 
             var steps = new (string, Func<CancellationToken, Task<bool>>)[]
             {
-                (".NET Desktop Runtime 8", t => InstallDotNetRuntimeAsync(vm, shell, t, "8")),
-                ("Visual C++ x64", t => InstallVcAsync(vm, shell, t, "x64")),
-                ("Visual C++ x86", t => InstallVcAsync(vm, shell, t, "x86")),
-                ("WebView2", t => InstallWebView2Async(vm, shell, t)),
+                (".NET Desktop Runtime 8", t => InstallDotNetRuntimeAsync(vm, shell, t, "8", askConfirmation: false)),
+                ("Visual C++ x64", t => InstallVcAsync(vm, shell, t, "x64", askConfirmation: false)),
+                ("Visual C++ x86", t => InstallVcAsync(vm, shell, t, "x86", askConfirmation: false)),
+                ("WebView2", t => InstallWebView2Async(vm, shell, t, askConfirmation: false)),
             };
 
             int index = 0;

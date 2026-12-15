@@ -376,16 +376,16 @@ namespace SkyLand
         {
             if (_dialogTcs == null) return;
             var tcs = _dialogTcs;
-            _dialogTcs = null;
 
             var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(120));
             fade.Completed += (_, _) =>
             {
                 DialogOverlay.Visibility = Visibility.Collapsed;
                 DialogContent.Content = null;
+                if (ReferenceEquals(_dialogTcs, tcs)) _dialogTcs = null;
+                tcs.TrySetResult(result);
             };
             DialogOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
-            tcs.TrySetResult(result);
         }
 
         /// <summary>Extrai uma cor sólida de qualquer brush (Solid/Gradient) para halos translúcidos.</summary>

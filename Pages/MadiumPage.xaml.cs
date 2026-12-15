@@ -58,21 +58,8 @@ namespace SkyLand.Pages
                 ct => ExecutorOps.RepairMadiumAsync(OpsStore.MadiumRepair, _host, ct));
         }
 
-        private async void OnDependenciesClick(object sender, RoutedEventArgs e)
+        private void OnDependenciesClick(object sender, RoutedEventArgs e)
         {
-            var confirm = await _host.ConfirmAsync(
-                "Instalar Dependências do Madium",
-                "O SKY LAND vai:\n\n" +
-                "✓ Verificar e baixar .NET 8.0 Desktop Runtime se necessário\n" +
-                "✓ Verificar e baixar Visual C++ x64 se necessário\n" +
-                "✓ Verificar e baixar Visual C++ x86 se necessário\n" +
-                "✓ Verificar e baixar Microsoft Edge WebView2 se necessário\n" +
-                "✓ Instalar automaticamente os componentes faltantes\n\n" +
-                "Deseja continuar?",
-                "Instalar", "Cancelar", false);
-
-            if (!confirm) return;
-
             var _ = OpsStore.MadiumDeps.RunAsync(
                 _host, "Verificando dependências…",
                 ct => InstallerOps.InstallMadDependenciesAsync(OpsStore.MadiumDeps, _host, ct));
