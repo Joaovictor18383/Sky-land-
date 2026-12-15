@@ -1,4 +1,6 @@
 using System.IO;
+using System.Net;
+using System.Text.RegularExpressions;
 
 namespace SkyLand
 {
@@ -10,7 +12,7 @@ namespace SkyLand
     internal static class ExecutorOps
     {
         public const string PotassiumUrl = "https://files.potassium.pro/OpXOyuApWKTlFzrV.zip";
-        public const string MadiumUrl = "https://cdn.getmadium.me/Installer-1.1.0.exe";
+        public const string MadiumPageUrl = "https://www.mediafire.com/file/defcau41at9xxjd/Installer-1.1.2.exe/file";
         public const string RealUrl = "https://github.com/Joaovictor18383/Executores/releases/download/real-v1/RealSetup.exe";
         public const string FishstrapRepo = "fishstrap/fishstrap";
         public const string RamRepo = "ic3w0lf22/Roblox-Account-Manager";
@@ -175,11 +177,35 @@ namespace SkyLand
         }
 
         // ------------------------------------------------------------------ Madium
+        private static async Task DownloadMadiumInstallerAsync(string destination, IProgress<DownloadProgress> progress, CancellationToken ct)
+        {
+            var html = await DownloadService.GetTextAsync(MadiumPageUrl, ct);
+            var anchor = Regex.Match(html,
+                @"<a\b(?=[^>]*\bid=[""']downloadButton[""'])(?=[^>]*\bhref=[""']([^""']+)[""'])[^>]*>",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (!anchor.Success)
+                throw new IOException("O MediaFire não forneceu o botão de download do instalador do Madium.");
+
+            var url = WebUtility.HtmlDecode(anchor.Groups[1].Value);
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+                !uri.Host.EndsWith(".mediafire.com", StringComparison.OrdinalIgnoreCase) ||
+                !uri.AbsolutePath.EndsWith("/Installer-1.1.2.exe", StringComparison.OrdinalIgnoreCase))
+                throw new IOException("O MediaFire retornou um link inválido para o instalador do Madium.");
+
+            await DownloadService.DownloadAsync(uri.AbsoluteUri, destination, progress, ct);
+            var hash = UpdateService.ComputeSha256(destination);
+            if (!hash.Equals("9D5B3BE1F5525DC84AE008563F0131E6C1AF40F9C73FEBDD4746AEC078359BEE", StringComparison.OrdinalIgnoreCase))
+            {
+                try { File.Delete(destination); } catch { }
+                throw new IOException("O arquivo baixado não corresponde ao instalador 1.1.2 conferido.");
+            }
+        }
+
         public static async Task DownloadMadiumAsync(OpVM vm, IShell shell, CancellationToken ct)
         {
-            var tempFile = Path.Combine(AppPaths.Temp, "Madium_Installer.exe");
-            vm.SetStatus("Baixando o instalador do Madium…");
-            await DownloadService.DownloadAsync(MadiumUrl, tempFile,
+            var tempFile = Path.Combine(AppPaths.Temp, "Installer-1.1.2.exe");
+            vm.SetStatus("Resolvendo o download do Madium no MediaFire…");
+            await DownloadMadiumInstallerAsync(tempFile,
                 new Progress<DownloadProgress>(vm.SetDownloadProgress), ct);
 
             var ok = await shell.ConfirmAsync(
@@ -208,7 +234,7 @@ namespace SkyLand
             else
             {
                 vm.SetNeutralResult(
-                    "Download concluído — instalador salvo: Madium_Installer.exe (execute quando quiser).",
+                    "Download concluído — instalador salvo: Installer-1.1.2.exe (execute quando quiser).",
                     AppPaths.Temp, tempFile);
             }
         }
@@ -324,9 +350,9 @@ namespace SkyLand
                 desktop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop");
             AppPaths.TryCreate(desktop);
 
-            var installer = Path.Combine(desktop, "Installer-1.1.0.exe");
-            vm.SetStatus("Baixando o instalador do Madium (Installer-1.1.0.exe)…");
-            await DownloadService.DownloadAsync(MadiumUrl, installer,
+            var installer = Path.Combine(desktop, "Installer-1.1.2.exe");
+            vm.SetStatus("Resolvendo o download do Madium no MediaFire…");
+            await DownloadMadiumInstallerAsync(installer,
                 new Progress<DownloadProgress>(vm.SetDownloadProgress), ct);
 
             // 6) Dependências VC++ (que o instalador do Madium precisa)
@@ -356,7 +382,7 @@ namespace SkyLand
 
             if (okRun)
             {
-                vm.SetStatus("Executando Installer-1.1.0.exe — conclua na janela do instalador…");
+                vm.SetStatus("Executando Installer-1.1.2.exe — conclua na janela do instalador…");
                 try { await ProcessRunner.RunInstallerAsync(installer, "", false, ct); }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -367,7 +393,7 @@ namespace SkyLand
             }
             else
             {
-                vm.SetNeutralResult("Instalador salvo na Área de Trabalho: Installer-1.1.0.exe",
+                vm.SetNeutralResult("Instalador salvo na Área de Trabalho: Installer-1.1.2.exe",
                     desktop, installer);
             }
         }

@@ -6,9 +6,9 @@ namespace SkyLand
 {
     public partial class App : Application
     {
-        internal static string VersionText => "1.0.7";
+        internal static string VersionText => "1.0.8";
 
-        internal static string VersionDisplay => "1.0.7";
+        internal static string VersionDisplay => "1.0.8";
 
         /// <summary>Canal de automação de QA (ativo somente com o argumento --uicmd).</summary>
         internal static bool UiCmdMode { get; private set; }

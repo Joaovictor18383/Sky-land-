@@ -13,7 +13,7 @@ namespace SkyLand
 
         // URLs do .bat
         private const string DotNet6Url = "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/6.0.36/windowsdesktop-runtime-6.0.36-win-x64.exe";
-        private const string DotNet8Url = "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.27/windowsdesktop-runtime-8.0.27-win-x64.exe";
+        private const string DotNet8Url = "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.34/windowsdesktop-runtime-8.0.34-win-x64.exe";
         private const string WebView2Url = "https://go.microsoft.com/fwlink/?linkid=2124701";
         private const string Vc64Url = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
         private const string Vc86Url = "https://aka.ms/vs/17/release/vc_redist.x86.exe";
@@ -215,11 +215,15 @@ namespace SkyLand
             using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
             response.EnsureSuccessStatusCode();
 
+            var mediaType = response.Content.Headers.ContentType?.MediaType;
+            if (mediaType != null && (mediaType.Equals("text/html", StringComparison.OrdinalIgnoreCase) || mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase)))
+                throw new IOException("O servidor retornou uma página, não o instalador de " + name + ".");
+
             var totalBytes = response.Content.Headers.ContentLength ?? 0;
             var buffer = new byte[8192];
             var bytesRead = 0L;
 
-            using var fileStream = File.Create(destination);
+            using var fileStream = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
             using var stream = await response.Content.ReadAsStreamAsync(ct);
 
             while (true)
@@ -237,7 +241,14 @@ namespace SkyLand
                 }
             }
 
+            await fileStream.FlushAsync(ct);
+            if (bytesRead == 0 || totalBytes > 0 && bytesRead != totalBytes)
+                throw new IOException("Download incompleto de " + name + ". Bytes recebidos: " + bytesRead + " de " + totalBytes + ".");
+            var signature = new byte[2];
             fileStream.Close();
+            using var check = File.OpenRead(destination);
+            if (check.Read(signature, 0, signature.Length) != 2 || signature[0] != 0x4D || signature[1] != 0x5A)
+                throw new IOException("O servidor não enviou um instalador Windows válido de " + name + ".");
         }
 
         private static void Cleanup(string tempDir, string installerPath)

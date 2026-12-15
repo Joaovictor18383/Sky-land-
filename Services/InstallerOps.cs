@@ -12,7 +12,7 @@ namespace SkyLand
         public const string DotNet6Url =
             "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/6.0.36/windowsdesktop-runtime-6.0.36-win-x64.exe";
         public const string DotNet8Url =
-            "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.27/windowsdesktop-runtime-8.0.27-win-x64.exe";
+            "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.34/windowsdesktop-runtime-8.0.34-win-x64.exe";
         public const string WebView2Url = "https://go.microsoft.com/fwlink/?linkid=2124701";
         public const string Vc64Url = "https://aka.ms/vc14/vc_redist.x64.exe";
         public const string Vc86Url = "https://aka.ms/vc14/vc_redist.x86.exe";
