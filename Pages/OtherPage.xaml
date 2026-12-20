@@ -54,10 +54,6 @@
                                                        Visibility="{Binding Name, Converter={StaticResource ArtVis}}"
                                                        VerticalAlignment="Center" Stretch="Uniform"
                                                        RenderOptions.BitmapScalingMode="HighQuality" />
-                                                <Ellipse Width="14" Height="14"
-                                                         Fill="{Binding Dot}"
-                                                         VerticalAlignment="Center" HorizontalAlignment="Center"
-                                                         Visibility="{Binding Name, Converter={StaticResource ArtInv}}" />
                                             </Grid>
                                             <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                                                 <TextBlock FontSize="15" FontWeight="SemiBold"
@@ -67,13 +63,7 @@
                                                            Margin="0,4,0,0"
                                                            Text="{Binding Detail}" />
                                             </StackPanel>
-                                            <Border Grid.Column="2" CornerRadius="999"
-                                                    Background="{Binding ChipBackground}"
-                                                    Padding="16,8" VerticalAlignment="Center">
-                                                <TextBlock FontSize="12" FontWeight="SemiBold"
-                                                           Foreground="{Binding ChipForeground}"
-                                                           Text="{Binding State}" />
-                                            </Border>
+                                            <TextBlock Grid.Column="2" Text="{Binding State}" Style="{StaticResource T.Small}" VerticalAlignment="Center" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

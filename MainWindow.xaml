@@ -72,6 +72,9 @@
                             <RadioButton x:Name="NavReal" Style="{StaticResource NavItem}"
                                          GroupName="Nav" Content="Real" Tag="Real"
                                          Checked="OnNavChecked" />
+                            <RadioButton x:Name="NavAntivirus" Style="{StaticResource NavItem}"
+                                         GroupName="Nav" Content="Antivírus" Tag="&#xE83D;"
+                                         Checked="OnNavChecked" />
                             <RadioButton x:Name="NavOther" Style="{StaticResource NavItem}"
                                          GroupName="Nav" Content="Outros" Tag="&#xE712;"
                                          Checked="OnNavChecked" />

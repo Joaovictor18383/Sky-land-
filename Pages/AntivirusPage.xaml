@@ -1,0 +1,33 @@
+<UserControl x:Class="SkyLand.Pages.AntivirusPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,24,32,32" MaxWidth="1200">
+            <TextBlock Text="Antivírus" Style="{StaticResource T.PageTitle}" />
+            <TextBlock Text="Confira a proteção e os antivírus registrados na Segurança do Windows."
+                       Style="{StaticResource T.PageSubtitle}" Margin="0,8,0,24" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Button x:Name="CheckButton" Content="Verificar agora" Click="OnCheckClick"
+                            Style="{StaticResource BtnPrimary}" HorizontalAlignment="Left" />
+                    <TextBlock x:Name="Summary" Style="{StaticResource T.CardSubtitle}" Margin="0,16,0,16" TextWrapping="Wrap" />
+                    <ItemsControl x:Name="Products">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Brush.Stroke.Subtle}" BorderThickness="0,0,0,1" Padding="0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource T.CardTitle}" />
+                                        <TextBlock Text="{Binding State}" Style="{StaticResource T.CardSubtitle}" Margin="0,6,0,0" />
+                                        <TextBlock Text="{Binding Signatures}" Style="{StaticResource T.Small}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="A consulta mostra o estado informado ao Windows. Instaladores apenas baixados e produtos não registrados podem não aparecer."
+                               TextWrapping="Wrap" Style="{StaticResource T.Small}" Margin="0,16,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

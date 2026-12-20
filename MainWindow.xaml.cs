@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,6 +22,7 @@ namespace SkyLand
             { "NavPotassium", "potassium" },
             { "NavMadium", "madium" },
             { "NavReal", "real" },
+            { "NavAntivirus", "antivirus" },
             { "NavOther", "other" },
             { "NavSettings", "settings" },
             { "NavAbout", "about" }
@@ -33,6 +34,7 @@ namespace SkyLand
             { "potassium", "Potassium" },
             { "madium", "Madium" },
             { "real", "Real" },
+            { "antivirus", "Antivírus" },
             { "other", "Outros" },
             { "settings", "Configurações" },
             { "about", "Sobre" }
@@ -159,6 +161,7 @@ namespace SkyLand
                     case "potassium": return new Pages.PotassiumPage(this);
                     case "madium": return new Pages.MadiumPage(this);
                     case "real": return new Pages.RealPage(this);
+                    case "antivirus": return new Pages.AntivirusPage();
                     case "other": return new Pages.OtherPage(this);
                     case "settings": return new Pages.SettingsPage(this);
                     case "about": return new Pages.AboutPage(this);
