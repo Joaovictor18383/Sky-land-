@@ -1,22 +1,20 @@
-using System.Windows;
 using System.Windows.Controls;
 
 namespace SkyLand.Pages;
 
 public partial class AntivirusPage : UserControl
 {
+    private bool _checking;
     public AntivirusPage()
     {
         InitializeComponent();
         Loaded += async (_, _) => await RefreshAsync();
     }
 
-    private async void OnCheckClick(object sender, RoutedEventArgs e) => await RefreshAsync();
-
     private async Task RefreshAsync()
     {
-        if (!CheckButton.IsEnabled) return;
-        CheckButton.IsEnabled = false;
+        if (_checking) return;
+        _checking = true;
         Summary.Text = "Consultando a Segurança do Windows…";
         Products.ItemsSource = null;
         try
@@ -32,8 +30,8 @@ public partial class AntivirusPage : UserControl
         }
         catch (Exception ex)
         {
-            Summary.Text = "Não foi possível consultar os antivírus. Tente novamente. " + UiHelper.FriendlyError(ex);
+            Summary.Text = "Não foi possível consultar os antivírus. A consulta será repetida quando você abrir esta página novamente. " + UiHelper.FriendlyError(ex);
         }
-        finally { CheckButton.IsEnabled = true; }
+        finally { _checking = false; }
     }
 }

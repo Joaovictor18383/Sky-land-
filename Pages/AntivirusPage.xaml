@@ -8,9 +8,7 @@
                        Style="{StaticResource T.PageSubtitle}" Margin="0,8,0,24" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <Button x:Name="CheckButton" Content="Verificar agora" Click="OnCheckClick"
-                            Style="{StaticResource BtnPrimary}" HorizontalAlignment="Left" />
-                    <TextBlock x:Name="Summary" Style="{StaticResource T.CardSubtitle}" Margin="0,16,0,16" TextWrapping="Wrap" />
+                    <TextBlock x:Name="Summary" Text="Consultando a Segurança do Windows…" Style="{StaticResource T.CardSubtitle}" Margin="0,0,0,16" TextWrapping="Wrap" />
                     <ItemsControl x:Name="Products">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
